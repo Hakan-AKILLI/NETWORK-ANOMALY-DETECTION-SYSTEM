@@ -1,13 +1,18 @@
+<p align="right">
+  <img src="https://img.shields.io/badge/EN-active-0A66C2?style=flat-square" height="20" alt="English" />
+  <a href="./README.tr.md"><img src="https://img.shields.io/badge/TR-T%C3%BCrk%C3%A7e-555555?style=flat-square" height="20" alt="Türkçe" /></a>
+</p>
+
 # MAC Spoofing Detector (Network Anomaly Detection)
 
-ARP tablosunu periyodik olarak izleyen ve bir IP adresine ait MAC adresi değiştiğinde uyarı veren hafif bir Java aracıdır. ARP spoofing / MAC klonlama saldırılarının basit bir göstergesini yakalamayı amaçlar.
+A lightweight Java tool that periodically monitors the ARP table and raises an alert whenever the MAC address associated with an IP address changes. It is designed to catch a basic indicator of ARP spoofing / MAC cloning attacks.
 
-## Nasıl Çalışır?
+## How It Works
 
-1. İşletim sistemini algılar ve ARP tablosunu okur (`arp -a` Windows, `arp -n` Linux/macOS).
-2. Her satırı regex ile doğrular ve IP ↔ MAC eşleşmesini çıkarır.
-3. İlk görülen IP-MAC eşleşmelerini bellekte saklar.
-4. 5 saniyede bir tabloyu yeniden okur. Bilinen bir IP için MAC adresi değişmişse konsola alarm basar:
+1. Detects the operating system and reads the ARP table (`arp -a` on Windows, `arp -n` on Linux/macOS).
+2. Validates each line using regex and extracts the IP ↔ MAC mapping.
+3. Stores the initially observed IP-MAC mappings in memory.
+4. Re-reads the table every 5 seconds. If the MAC address for a known IP changes, it prints an alert to the console (`SPOOFING TESPİT EDİLDİ!`):
 
 ```
  SPOOFING TESPİT EDİLDİ!
@@ -17,12 +22,12 @@ Yeni MAC: 11-22-33-44-55-66
 -----------------------------
 ```
 
-## Gereksinimler
+## Prerequisites
 
-- JDK 17 veya üzeri (harici bağımlılık yok)
-- Sistemde `arp` komutu (Windows, Linux, macOS)
+- JDK 17 or higher (no external dependencies)
+- `arp` command available on the system (Windows, Linux, macOS)
 
-## Çalıştırma
+## Running
 
 ```bash
 cd src
@@ -30,27 +35,27 @@ javac MacSpoofDetector.java
 java MacSpoofDetector
 ```
 
-Durdurmak için `Ctrl + C`.
+Press `Ctrl + C` to stop.
 
-## Sınırlamalar
+## Limitations
 
-- Yalnızca "IP için MAC değişti" durumunu algılar. Meşru DHCP/yeniden bağlanma değişiklikleri de yanlış alarm üretebilir.
-- Uygulama yeniden başlatılınca önceki durum kaybolur (kalıcı depolama yok).
-- Alarm yalnızca konsola yazılır.
-- `findFirstDuplicateValue()` aynı MAC'in birden fazla IP'de görülmesini bulmak için yazılmıştır, ancak henüz alarm mantığına bağlı değildir.
+- Detects only the "MAC changed for an IP" condition. Legitimate DHCP or reconnection MAC changes may also trigger false positives.
+- Previous state is lost when the application restarts (no persistent storage).
+- Alerts are printed only to the console.
+- `findFirstDuplicateValue()` is implemented to detect the same MAC appearing across multiple IPs, but it is not yet wired into the alerting logic.
 
-## Yol Haritası
+## Roadmap
 
-- [ ] Aynı MAC'in birden çok IP'de görülmesini (duplicate MAC) alarma bağla
-- [ ] Alarmları dosyaya logla (zaman damgalı)
-- [ ] Beyaz liste (güvenilen MAC'ler, ör. gateway) desteği
-- [ ] Birim testleri (`parseArpLine` için örnek ARP çıktılarıyla)
-- [ ] Yapılandırılabilir tarama aralığı (komut satırı argümanı)
+- [ ] Wire duplicate MAC detection (same MAC across multiple IPs) into alerts
+- [ ] Log alerts to a file (with timestamps)
+- [ ] Allowlist support (trusted MACs, e.g., gateway)
+- [ ] Unit tests (for `parseArpLine` with sample ARP outputs)
+- [ ] Configurable scan interval (command-line argument)
 
-## Teknolojiler
+## Technologies
 
-Java, `java.util` koleksiyonları, `Runtime.exec`, regex
+Java, `java.util` collections, `Runtime.exec`, regex
 
-## Not
+## Note
 
-Yalnızca kendi ağınızda ve eğitim/savunma amacıyla kullanın.
+Use only on your own network and for educational/defensive purposes.
